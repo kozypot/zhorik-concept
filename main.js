@@ -67,7 +67,7 @@
   function pick(btn) {
     $$('.badge').forEach(b => b.setAttribute('aria-selected', b === btn));
     const [name, list] = PETS[btn.dataset.pet];
-    stitle.textContent = name + ' — из наших постов:';
+    stitle.textContent = name + ':';
     shelf.innerHTML = list.map((t, i) => `<li style="--i:${i}">${t}</li>`).join('');
     if (!reduce) { btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop'); }
   }
