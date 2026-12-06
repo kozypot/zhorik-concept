@@ -227,8 +227,9 @@ html.motion .drawn .pin{opacity:1;transform:translate(-50%,-100%);transition:opa
 @media (min-width:861px){
   /* photo becomes a tall panel on the right, words on the left */
   #night{justify-content:center}
-  .photo{left:auto;width:min(48vw,680px)}
-  .shade{background:linear-gradient(90deg,#111214 0%,#111214 calc(100% - min(48vw,680px)),rgba(17,18,20,.35) calc(100% - min(48vw,680px) + 120px),rgba(17,18,20,0) 70%),linear-gradient(180deg,rgba(14,20,36,.5),transparent 20%)}
+  .photo{left:auto;width:min(60vw,900px);-webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 14%,rgba(0,0,0,.75) 28%,#000 40%);mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 14%,rgba(0,0,0,.75) 28%,#000 40%)}
+  /* the photo itself melts into the dark (mask), no hard seam; only a soft top shade for the header */
+  .shade{background:linear-gradient(180deg,rgba(14,20,36,.5),transparent 20%)}
   .hero-copy{padding-bottom:0}
   .hero-copy>*{max-width:min(46vw,560px)}
   .price-in{grid-template-columns:auto 1fr;text-align:left;justify-items:start;gap:60px;align-items:center}

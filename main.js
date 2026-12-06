@@ -32,7 +32,7 @@
       <path class="s" d="M84 88 C90 98 90 110 84 120"/><path class="s" d="M96 79 C104 67 118 69 122 81"/>
       <circle class="s" cx="40" cy="70" r="5"/><circle class="s" cx="30" cy="52" r="7"/><circle class="s" cx="44" cy="36" r="4"/>
       <circle class="f" cx="66" cy="100" r="5"/>`,
-    pig: `<path class="s w" d="M44 112 C44 82 72 66 104 66 C136 66 158 84 158 110 C158 136 136 150 104 150 C72 150 44 138 44 112 Z"/>
+    pig: `<path class="s w" d="M112 74 L124 50 L138 78"/><path class="s w" d="M44 112 C44 82 72 66 104 66 C136 66 158 84 158 110 C158 136 136 150 104 150 C72 150 44 138 44 112 Z"/>
       <path class="s w" d="M82 75 L88 52 L104 68"/><ellipse class="s w" cx="160" cy="110" rx="10" ry="14"/>
       <circle class="f" cx="158" cy="105" r="2.6"/><circle class="f" cx="158" cy="115" r="2.6"/><circle class="f" cx="132" cy="94" r="5"/>
       <path class="s" d="M74 146 L74 164 M94 150 L94 166 M120 150 L120 166 M140 144 L140 160"/>
@@ -92,7 +92,7 @@
   $('[data-shops]').innerHTML = SHOPS.map(([n, a, near, q], i) => `<li><span class="n">${i + 1}</span><h3>${n}</h3><p>${a} · ${near}</p><a href="${route(q)}" target="_blank" rel="noopener">маршрут ↗</a></li>`).join('');
   // the Google map is heavy: load it only when the visitor gets close
   const gm = $('.gmap iframe');
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { gm.src = gm.dataset.src; o.disconnect(); } }, { rootMargin: '500px 0px' }).observe(gm);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { gm.src = innerWidth >= 700 ? gm.dataset.src.replace('z=12', 'z=13') : gm.dataset.src; o.disconnect(); } }, { rootMargin: '500px 0px' }).observe(gm);
   const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Chisinau', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   function status() {
     const p = fmt.formatToParts(new Date()), g = t => p.find(x => x.type === t).value;
