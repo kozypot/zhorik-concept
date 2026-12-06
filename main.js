@@ -83,12 +83,15 @@
   $$('.pol').forEach(p => p.addEventListener('click', () => { if (reduce) return; p.classList.remove('swing'); void p.offsetWidth; p.classList.add('swing'); }));
 
   /* ---------- shops + live open status (Tiraspol = Chișinău time) ---------- */
+  // west → east, same order as the pins on the drawn map
   const SHOPS = [
-    ['Вара', 'ул. К. Либкнехта, 256', 'напротив «Шерифа»', 'Зоомагазин «Жорик» р-н Вара, Тирасполь'],
     ['Орион', 'ул. К. Либкнехта, 160/1', 'ТР «Променад»', 'Зоомагазин «Жорик» р-н Орион, Тирасполь'],
+    ['Вара', 'ул. К. Либкнехта, 256', 'напротив «Шерифа»', 'Зоомагазин «Жорик» р-н Вара, Тирасполь'],
     ['Балка', 'ул. Юности, 55/1', 'р-н «30-й»', 'Зоомагазин «Жорик» р-н Балка, Тирасполь']];
-  $('[data-shops]').innerHTML = SHOPS.map(([n, a, near, q]) => `<article class="shop"><h3>${n}</h3><p class="addr">${a}</p><p class="near">${near}</p>
-    <p class="st" data-st></p><p class="acts"><a class="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Маршрут</a><a href="tel:+37377988633">Позвонить</a></p></article>`).join('');
+  const route = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  $('[data-shops]').innerHTML = SHOPS.map(([n, a, near, q], i) => `<li><span class="n">${i + 1}</span><h3>${n}</h3><p>${a} · ${near}</p><a href="${route(q)}" target="_blank" rel="noopener">маршрут ↗</a></li>`).join('');
+  $$('[data-pin]').forEach(p => { const s = SHOPS[+p.dataset.pin]; p.href = route(s[3]); p.target = '_blank'; p.rel = 'noopener'; p.setAttribute('aria-label', s[0] + ', маршрут'); });
+  $$('.map .s:not(.trail)').forEach(p => p.setAttribute('pathLength', '1'));
   const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Chisinau', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   function status() {
     const p = fmt.formatToParts(new Date()), g = t => p.find(x => x.type === t).value;
@@ -101,12 +104,37 @@
 
   /* ---------- draw-in on scroll ---------- */
   const dio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); dio.unobserve(e.target); } }), { threshold: .3 });
-  $$('.badges, .stamp, .pol').forEach(el => reduce ? el.classList.add('drawn') : dio.observe(el));
+  $$('.badges, .stamp, .pol, .mapwrap').forEach(el => reduce ? el.classList.add('drawn') : dio.observe(el));
 
-  /* header + phone bar */
-  const top = $('.top'), bar = $('.bar'), night = $('#night');
-  const onScroll = () => { const h = night.offsetHeight; top.classList.toggle('solid', scrollY > h * .55); bar.classList.toggle('show', scrollY > h * .35); };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  /* ---------- header + liquid glass bar ---------- */
+  const top = $('.top'), bar = $('.bar'), night = $('#night'), drop = $('.drop');
+  const tabs = { who: $('[data-tab=who]'), call: $('[data-tab=call]'), shops: $('[data-tab=shops]') };
+  let cur = '';
+  function moveDrop(k) {
+    if (k === cur) return; cur = k;
+    if (!k || k === 'call') { drop.style.opacity = 0; return; }        // «Позвонить» is already orange
+    const a = tabs[k], br = bar.getBoundingClientRect(), r = a.getBoundingClientRect();
+    drop.style.width = r.width + 'px'; drop.style.transform = `translateX(${r.left - br.left}px)`; drop.style.opacity = 1;
+    if (!reduce) { drop.classList.remove('squish'); void drop.offsetWidth; drop.classList.add('squish'); }
+  }
+  const DARK = ['night', 'clients'];
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const h = night.offsetHeight; top.classList.toggle('solid', scrollY > h * .55); bar.classList.toggle('show', scrollY > h * .35);
+      // what is under the glass? adapt the text colour like iOS does
+      const y = innerHeight - 40, under = d.elementsFromPoint(innerWidth / 2, y).find(el => !bar.contains(el) && el.closest('section,footer'));
+      const sec = under && under.closest('section,footer');
+      bar.classList.toggle('dark', !sec || sec.tagName === 'FOOTER' || DARK.includes(sec.id));
+      // which part of the page are we in?
+      const mid = innerHeight * .45, inS = id => { const r = d.getElementById(id).getBoundingClientRect(); return r.top < mid && r.bottom > mid; };
+      moveDrop(inS('shops') ? 'shops' : inS('who') ? 'who' : '');
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', () => { cur = '#'; onScroll(); }); onScroll();
+  Object.entries(tabs).forEach(([k, a]) => a.addEventListener('click', () => { cur = '#'; moveDrop(k); }));
 
   /* text on a circle: spread the letters so the ring closes exactly */
   function fitRings() {
@@ -123,37 +151,35 @@
   const turnOn = () => { if (reduce) { night.classList.add('on'); return; } night.classList.add('flick'); setTimeout(() => { night.classList.add('on'); night.classList.remove('flick'); }, 1100); };
   (d.fonts ? Promise.race([d.fonts.load('900 40px Nunito'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => setTimeout(turnOn, reduce ? 0 : 450));
 
-  /* eyes follow the finger / mouse; idle = look around; blink now and then */
-  const eyes = $$('[data-eye]');
+  /* Zhorik's black discs on the real sign: a light glint on each slides toward your finger, like he's looking at you */
+  const shot = $('#shot'), glints = $$('[data-g]'), G0 = glints.map(c => [+c.getAttribute('cx'), +c.getAttribute('cy')]);
   let lookX = 0, lookY = 0, tx = 0, ty = 0, lastMove = 0;
+  function signCenter() {   // the sign's centre on screen, honouring the slice crop of the SVG
+    const r = shot.getBoundingClientRect(), s = Math.max(r.width / 1024, r.height / 1536), ox = (r.width - 1024 * s) / 2;
+    return [r.left + ox + 480 * s, r.top + 300 * s];
+  }
   function lookAt(cx, cy) {
-    const r = $('.sign svg').getBoundingClientRect(), ex = r.left + r.width / 2, ey = r.top + r.height * .22;
-    const dx = cx - ex, dy = cy - ey, m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / 260);
+    const [ex, ey] = signCenter(), dx = cx - ex, dy = cy - ey, m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / 220);
     tx = dx / m * k; ty = dy / m * k; lastMove = performance.now();
   }
   if (!reduce) {
     addEventListener('pointermove', e => lookAt(e.clientX, e.clientY), { passive: true });
     addEventListener('touchstart', e => { const t = e.touches[0]; if (t) lookAt(t.clientX, t.clientY); }, { passive: true });
     addEventListener('touchmove', e => { const t = e.touches[0]; if (t) lookAt(t.clientX, t.clientY); }, { passive: true });
-    let nextIdle = 0, nextBlink = performance.now() + 2500, heroOn = true;
+    let nextIdle = 0, heroOn = true;
     new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(night);
     (function tick(now) {
       if (heroOn) {
         if (now - lastMove > 2500 && now > nextIdle) { const a = Math.random() * Math.PI * 2, k = .3 + Math.random() * .7; tx = Math.cos(a) * k; ty = Math.sin(a) * k * .7; nextIdle = now + 1400 + Math.random() * 1800; }
         lookX += (tx - lookX) * .12; lookY += (ty - lookY) * .12;
-        eyes.forEach(g => { g.querySelector('ellipse').setAttribute('transform', `translate(${(lookX * 5).toFixed(2)} ${(lookY * 5).toFixed(2)})`);
-          const gl = g.querySelector('.glint'); gl.setAttribute('transform', `translate(${(lookX * 12).toFixed(2)} ${(lookY * 14).toFixed(2)})`); });
-        if (now > nextBlink) { eyes.forEach(g => g.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.12)' }, { transform: 'scaleY(1)' }], { duration: 180 })); nextBlink = now + 2600 + Math.random() * 3200; }
+        glints.forEach((c, i) => { c.setAttribute('cx', (G0[i][0] + lookX * 11).toFixed(1)); c.setAttribute('cy', (G0[i][1] + lookY * 10).toFixed(1)); });
       }
       requestAnimationFrame(tick);
     })(performance.now());
   }
   /* tap the sign: «Гав!» */
   const woof = $('.woof');
-  $('.sign').addEventListener('click', () => {
-    woof.classList.remove('on'); void woof.offsetWidth; woof.classList.add('on');
-    if (!reduce) $('.sign').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05) rotate(-2deg)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.34,1.56,.64,1)' });
-  });
+  $('.signhit').addEventListener('click', () => { woof.classList.remove('say'); void woof.getBBox(); requestAnimationFrame(() => woof.classList.add('say')); });
 
   /* ---------- snow ---------- */
   const cv = $('#snow'), ctx = cv.getContext('2d');
