@@ -89,7 +89,8 @@
     ['Вара', 'ул. К. Либкнехта, 256', 'напротив «Шерифа»', 'Зоомагазин «Жорик» р-н Вара, Тирасполь'],
     ['Балка', 'ул. Юности, 55/1', 'р-н «30-й»', 'Зоомагазин «Жорик» р-н Балка, Тирасполь']];
   const route = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-  $('[data-shops]').innerHTML = SHOPS.map(([n, a, near, q], i) => `<li><span class="n">${i + 1}</span><h3>${n}</h3><p>${a} · ${near}</p><a href="${route(q)}" target="_blank" rel="noopener">маршрут ↗</a></li>`).join('');
+  const PH = ['orion', 'vara', 'balka-s']; // owner photos from their Google Maps pages
+  $('[data-shops]').innerHTML = SHOPS.map(([n, a, near, q], i) => `<li><span class="ph"><img src="img/${PH[i]}.webp" alt="Магазин «Жорик», ${n}" width="480" height="640" loading="lazy" decoding="async"><span class="n">${i + 1}</span></span><div class="tx"><h3>${n}</h3><p>${a} · ${near}</p><a href="${route(q)}" target="_blank" rel="noopener">маршрут ↗</a></div></li>`).join('');
   // the Google map is heavy: load it only when the visitor gets close
   const gm = $('.gmap iframe');
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { gm.src = innerWidth >= 700 ? gm.dataset.src.replace('z=12', 'z=13') : gm.dataset.src; o.disconnect(); } }, { rootMargin: '500px 0px' }).observe(gm);
