@@ -183,37 +183,104 @@
   const woof = $('.woof');
   $('.signhit').addEventListener('click', () => { woof.classList.remove('say'); void woof.getBBox(); requestAnimationFrame(() => woof.classList.add('say')); });
 
-  /* ---------- snow ---------- */
-  const cv = $('#snow'), ctx = cv.getContext('2d');
-  let W, H, dpr, flakes = [], px = -1e4, py = -1e4, snowOn = true;
+  /* ---------- weather over the photo: winter snow, autumn rain + leaves, summer fireflies. The finger pushes it all ---------- */
+  const IMG = { winter: 'img/balka.webp', autumn: 'img/balka-autumn.webp', summer: 'img/balka-summer.webp' };
+  const ALT = { winter: 'идёт снег', autumn: 'осенний дождь', summer: 'летний вечер' };
+  const cv = $('#snow'), ctx = cv.getContext('2d'), photo = $('.photo');
+  let W, H, dpr, mode = d.documentElement.dataset.season || 'winter', flakes = [], leaves = [], rain = [], flies = [], px = -1e4, py = -1e4, fxOn = true;
+  const sprite = (s, f) => { const c = d.createElement('canvas'); c.width = c.height = s; f(c.getContext('2d'), s); return c; };
+  const LEAF = ['#F6A623', '#E8711C', '#DDA83A', '#C4561B'].map(col => sprite(48, g => {
+    g.translate(24, 24); g.fillStyle = col; g.beginPath(); g.moveTo(0, -21); g.bezierCurveTo(14, -12, 14, 9, 0, 21); g.bezierCurveTo(-14, 9, -14, -12, 0, -21); g.fill();
+    g.strokeStyle = 'rgba(80,35,0,.45)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, -17); g.lineTo(0, 23); g.stroke();
+  }));
+  const FLY = sprite(32, (g, s) => { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,246,190,1)'); r.addColorStop(.22, 'rgba(255,214,90,.75)'); r.addColorStop(1, 'rgba(255,190,60,0)'); g.fillStyle = r; g.fillRect(0, 0, s, s); });
+  const R = Math.random;
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2); W = night.clientWidth; H = night.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = reduce ? 40 : Math.min(150, Math.round(W * H / 7000));
-    flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, vy: .3 + Math.random() * .8, ph: Math.random() * 6.3, vx: 0 }));
-  }
-  function drawSnow(t) {
-    ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
-    for (const f of flakes) {
-      if (!reduce) {
-        const dx = f.x - px, dy = f.y - py, dd = dx * dx + dy * dy;
-        if (dd < 6400) { const k = (1 - Math.sqrt(dd) / 80) * .9; f.vx += dx / 80 * k; f.y += dy / 80 * k; }
-        f.vx *= .94; f.x += Math.sin(t * .001 + f.ph) * .35 + f.vx; f.y += f.vy * (f.r * .45 + .5);
-        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } if (f.x > W + 4) f.x = -4; if (f.x < -4) f.x = W + 4;
-      }
-      ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+    const A = W * H;
+    flakes = []; leaves = []; rain = []; flies = [];
+    if (mode === 'winter') flakes = Array.from({ length: reduce ? 40 : Math.min(150, Math.round(A / 7000)) }, () => ({ x: R() * W, y: R() * H, r: .8 + R() * 2.4, vy: .3 + R() * .8, ph: R() * 6.3, vx: 0 }));
+    if (mode === 'autumn') {
+      leaves = Array.from({ length: reduce ? 8 : Math.min(24, Math.round(A / 24000)) }, () => ({ x: R() * W, y: R() * H, s: 8 + R() * 8, rot: R() * 6.3, vr: (R() - .5) * .05, vy: .55 + R() * .8, ph: R() * 6.3, fl: R() * 6.3, vfl: .03 + R() * .05, c: R() * 4 | 0, vx: 0 }));
+      rain = reduce ? [] : Array.from({ length: Math.min(110, Math.round(A / 8000)) }, () => ({ x: R() * W * 1.2, y: R() * H, l: 10 + R() * 16, v: 10 + R() * 7 }));
     }
-    ctx.fill();
+    if (mode === 'summer') flies = Array.from({ length: reduce ? 14 : Math.min(34, Math.round(A / 15000)) }, () => ({ x: R() * W, y: H * (.2 + R() * .75), vx: 0, vy: 0, ph: R() * 6.3, sp: .6 + R() * .9, s: 12 + R() * 14 }));
+  }
+  function push(p, rad, soft) {     // the finger blows things aside
+    const dx = p.x - px, dy = p.y - py, dd = dx * dx + dy * dy;
+    if (dd < rad * rad) { const k = (1 - Math.sqrt(dd) / rad) * .9; p.vx += dx / rad * k; if (soft) p.vy += dy / rad * k * .5; else p.y += dy / rad * k; }
+  }
+  function draw(t, move) {
+    ctx.clearRect(0, 0, W, H);
+    if (flakes.length) {
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
+      for (const f of flakes) {
+        if (move) {
+          push(f, 80); f.vx *= .94; f.x += Math.sin(t * .001 + f.ph) * .35 + f.vx; f.y += f.vy * (f.r * .45 + .5);
+          if (f.y > H + 4) { f.y = -4; f.x = R() * W; } if (f.x > W + 4) f.x = -4; if (f.x < -4) f.x = W + 4;
+        }
+        ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+      }
+      ctx.fill();
+    }
+    if (rain.length) {
+      ctx.strokeStyle = 'rgba(200,214,240,.26)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (const r of rain) {
+        if (move) { r.y += r.v; r.x -= r.v * .16; if (r.y > H) { r.y = -r.l - R() * 40; r.x = R() * W * 1.2; } }
+        ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.l * .16, r.y + r.l);
+      }
+      ctx.stroke();
+    }
+    for (const f of leaves) {
+      if (move) {
+        push(f, 90); f.vx *= .95; f.x += Math.sin(t * .0011 + f.ph) * .9 + f.vx; f.y += f.vy; f.rot += f.vr + f.vx * .015; f.fl += f.vfl;
+        if (f.y > H + 20) { f.y = -20; f.x = R() * W; } if (f.x > W + 20) f.x = -20; if (f.x < -20) f.x = W + 20;
+      }
+      const c = Math.cos(f.fl);
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.scale(c * .85 + (c < 0 ? -.15 : .15), 1);
+      ctx.drawImage(LEAF[f.c], -f.s, -f.s, f.s * 2, f.s * 2); ctx.restore();
+    }
+    if (flies.length) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (const f of flies) {
+        if (move) {
+          f.vx += (R() - .5) * .07; f.vy += (R() - .5) * .06; push(f, 110, true); f.vx *= .97; f.vy *= .97; f.x += f.vx; f.y += f.vy;
+          if (f.x < -20) f.x = W + 20; if (f.x > W + 20) f.x = -20; if (f.y < H * .12) f.vy += .03; if (f.y > H * .98) f.vy -= .03;
+        }
+        const glow = Math.max(0, Math.sin(t * .0018 * f.sp + f.ph)); ctx.globalAlpha = move ? .12 + .88 * glow * glow : .8;
+        ctx.drawImage(FLY, f.x - f.s / 2, f.y - f.s / 2, f.s, f.s);
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
   }
   size();
-  if (reduce) drawSnow(0);
+  if (reduce) draw(0, false);
   else {
-    new IntersectionObserver(([e]) => { snowOn = e.isIntersecting; }).observe(night);
+    new IntersectionObserver(([e]) => { fxOn = e.isIntersecting; }).observe(night);
     night.addEventListener('pointermove', e => { const r = night.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; }, { passive: true });
     night.addEventListener('pointerleave', () => { px = py = -1e4; });
     night.addEventListener('touchmove', e => { const t = e.touches[0], r = night.getBoundingClientRect(); if (t) { px = t.clientX - r.left; py = t.clientY - r.top; } }, { passive: true });
     night.addEventListener('touchend', () => { px = py = -1e4; }, { passive: true });
-    (function loop(t) { if (snowOn) drawSnow(t); requestAnimationFrame(loop); })(0);
+    (function loop(t) { if (fxOn) draw(t, true); requestAnimationFrame(loop); })(0);
   }
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (reduce) drawSnow(0); }, 150); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (reduce) draw(0, false); }, 150); });
+
+  /* season switch: the photo fades through the dark, the weather changes, the sign flickers on again */
+  const sbtn = $$('.seasons button');
+  const mark = s => { sbtn.forEach(b => b.setAttribute('aria-pressed', b.dataset.season === s)); shot.setAttribute('aria-label', `Зоомагазин «Жорик» на Балке вечером, ${ALT[s]}`); };
+  mark(mode);
+  let busy = false;
+  sbtn.forEach(b => b.addEventListener('click', () => {
+    const s = b.dataset.season; if (s === mode || busy) return;
+    busy = true; mark(s); d.documentElement.dataset.season = s;
+    const im = new Image(); im.src = IMG[s];
+    photo.classList.add('swap'); cv.classList.add('swap');
+    Promise.all([im.decode ? im.decode().catch(() => {}) : Promise.resolve(), new Promise(r => setTimeout(r, reduce ? 0 : 360))]).then(() => {
+      $$('#shot .ph-img').forEach(i => i.setAttribute('href', IMG[s]));
+      mode = s; size(); if (reduce) draw(0, false);
+      night.classList.remove('on'); void night.offsetWidth;
+      requestAnimationFrame(() => { photo.classList.remove('swap'); cv.classList.remove('swap'); turnOn(); busy = false; });
+    });
+  }));
 })();
