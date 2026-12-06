@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script>(function(h){var q=(location.search.match(/season=(winter|autumn|summer)/)||[])[1],m=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Chisinau',month:'numeric'}).format(new Date());h.dataset.season=q||(m==12||m<=2?'winter':m>=9?'autumn':'summer');})(document.documentElement);</script>
 <script>(function(h){h.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('motion');})(document.documentElement);</script>
 </head>
@@ -71,12 +71,6 @@
     <noscript><img class="nojs" src="img/balka.webp" alt=""></noscript>
   </div>
   <div class="shade" aria-hidden="true"></div>
-  <!-- the same shop through the year: winter snow, autumn rain and leaves, summer fireflies -->
-  <div class="seasons" role="group" aria-label="Время года">
-    <button type="button" data-season="winter" aria-label="Зима" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.4 4.2 12 6.6l2.6-2.4M9.4 19.8 12 17.4l2.6 2.4"/></svg></button>
-    <button type="button" data-season="autumn" aria-label="Осень" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10.5 11 4.5 20 4.5c0 9-6 14.5-15 14.5zM5 19l8.5-8.5"/></svg></button>
-    <button type="button" data-season="summer" aria-label="Лето" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></svg></button>
-  </div>
   <div class="hero-copy">
     <h1>Ваш зоомагазин <span>в&nbsp;Тирасполе</span></h1>
     <p class="status" data-status>Каждый день с 9:00</p>
@@ -162,6 +156,6 @@
   <a href="#shops" data-tab="shops">Адреса</a>
 </nav>
 
-<script src="main.js?v=7" defer></script>
+<script src="main.js?v=8" defer></script>
 </body>
 </html>

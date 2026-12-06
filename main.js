@@ -184,9 +184,8 @@
   $('.signhit').addEventListener('click', () => { woof.classList.remove('say'); void woof.getBBox(); requestAnimationFrame(() => woof.classList.add('say')); });
 
   /* ---------- weather over the photo: winter snow, autumn rain + leaves, summer fireflies. The finger pushes it all ---------- */
-  const IMG = { winter: 'img/balka.webp', autumn: 'img/balka-autumn.webp', summer: 'img/balka-summer.webp' };
   const ALT = { winter: 'идёт снег', autumn: 'осенний дождь', summer: 'летний вечер' };
-  const cv = $('#snow'), ctx = cv.getContext('2d'), photo = $('.photo');
+  const cv = $('#snow'), ctx = cv.getContext('2d');
   let W, H, dpr, mode = d.documentElement.dataset.season || 'winter', flakes = [], leaves = [], rain = [], flies = [], px = -1e4, py = -1e4, fxOn = true;
   const sprite = (s, f) => { const c = d.createElement('canvas'); c.width = c.height = s; f(c.getContext('2d'), s); return c; };
   const LEAF = ['#F6A623', '#E8711C', '#DDA83A', '#C4561B'].map(col => sprite(48, g => {
@@ -266,21 +265,6 @@
   }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (reduce) draw(0, false); }, 150); });
 
-  /* season switch: the photo fades through the dark, the weather changes, the sign flickers on again */
-  const sbtn = $$('.seasons button');
-  const mark = s => { sbtn.forEach(b => b.setAttribute('aria-pressed', b.dataset.season === s)); shot.setAttribute('aria-label', `Зоомагазин «Жорик» на Балке вечером, ${ALT[s]}`); };
-  mark(mode);
-  let busy = false;
-  sbtn.forEach(b => b.addEventListener('click', () => {
-    const s = b.dataset.season; if (s === mode || busy) return;
-    busy = true; mark(s); d.documentElement.dataset.season = s;
-    const im = new Image(); im.src = IMG[s];
-    photo.classList.add('swap'); cv.classList.add('swap');
-    Promise.all([im.decode ? im.decode().catch(() => {}) : Promise.resolve(), new Promise(r => setTimeout(r, reduce ? 0 : 360))]).then(() => {
-      $$('#shot .ph-img').forEach(i => i.setAttribute('href', IMG[s]));
-      mode = s; size(); if (reduce) draw(0, false);
-      night.classList.remove('on'); void night.offsetWidth;
-      requestAnimationFrame(() => { photo.classList.remove('swap'); cv.classList.remove('swap'); turnOn(); busy = false; });
-    });
-  }));
+  /* the season is chosen by date in <head> (or ?season= for showing the owner); just name it for screen readers */
+  shot.setAttribute('aria-label', `Зоомагазин «Жорик» на Балке вечером, ${ALT[mode] || ALT.winter}`);
 })();
