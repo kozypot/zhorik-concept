@@ -90,8 +90,9 @@
     ['Балка', 'ул. Юности, 55/1', 'р-н «30-й»', 'Зоомагазин «Жорик» р-н Балка, Тирасполь']];
   const route = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
   $('[data-shops]').innerHTML = SHOPS.map(([n, a, near, q], i) => `<li><span class="n">${i + 1}</span><h3>${n}</h3><p>${a} · ${near}</p><a href="${route(q)}" target="_blank" rel="noopener">маршрут ↗</a></li>`).join('');
-  $$('[data-pin]').forEach(p => { const s = SHOPS[+p.dataset.pin]; p.href = route(s[3]); p.target = '_blank'; p.rel = 'noopener'; p.setAttribute('aria-label', s[0] + ', маршрут'); });
-  $$('.map .s:not(.trail)').forEach(p => p.setAttribute('pathLength', '1'));
+  // the Google map is heavy: load it only when the visitor gets close
+  const gm = $('.gmap iframe');
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { gm.src = gm.dataset.src; o.disconnect(); } }, { rootMargin: '500px 0px' }).observe(gm);
   const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Chisinau', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   function status() {
     const p = fmt.formatToParts(new Date()), g = t => p.find(x => x.type === t).value;
