@@ -1,0 +1,191 @@
+/* «Жорик» concept. No libraries: snow on canvas, a sign that switches on, eyes that follow your finger, hand-drawn pets that draw themselves. */
+(() => {
+  const d = document;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
+
+  /* ---------- hand-drawn pets (200 × 200), s = line, w = white body, f = ink, o = orange ---------- */
+  const heart = (x, y) => `<path class="o h" d="M${x} ${y} c-4 -8 -16 -4 -12 6 l12 12 l12 -12 c4 -10 -8 -14 -12 -6 z"/>`;
+  const DOO = {
+    cat: `<path class="s w" d="M62 120 C58 94 63 76 70 58 L87 79 C95 75 105 75 113 79 L130 58 C137 76 142 94 138 120 C134 142 118 152 100 152 C82 152 66 142 62 120 Z"/>
+      <path class="s" d="M70 144 C64 158 62 170 62 182 M130 144 C136 158 138 170 138 182"/>
+      <path class="s" d="M76 124 L54 120 M76 131 L55 135 M124 124 L146 120 M124 131 L145 135"/>
+      <path class="s" d="M100 125 C99 131 93 132 91 128 M100 125 C101 131 107 132 109 128"/>
+      <ellipse class="f" cx="86" cy="108" rx="4" ry="6"/><ellipse class="f" cx="114" cy="108" rx="4" ry="6"/><path class="f" d="M95 117 L105 117 L100 124 Z"/>${heart(156, 62)}`,
+    dog: `<path class="s w" d="M74 86 C76 66 88 58 100 58 C112 58 124 66 126 86 L128 118 C128 140 116 152 100 152 C84 152 72 140 72 118 Z"/>
+      <path class="s w" d="M78 70 C60 64 48 92 52 118 C56 128 68 122 73 104 Z"/><path class="s w" d="M122 70 C140 64 152 92 148 118 C144 128 132 122 127 104 Z"/>
+      <path class="s" d="M100 126 L100 133 M100 133 C96 139 89 138 87 133 M100 133 C104 139 111 138 113 133"/>
+      <path class="s" d="M76 146 C72 160 70 172 70 184 M124 146 C128 160 130 172 130 184"/>
+      <ellipse class="f" cx="88" cy="102" rx="4" ry="6"/><ellipse class="f" cx="112" cy="102" rx="4" ry="6"/><ellipse class="f" cx="100" cy="121" rx="8" ry="5.5"/>
+      <path class="o" d="M95 137 C95 148 105 148 105 137 Z"/>${heart(156, 58)}`,
+    hamster: `<path class="s w" d="M56 156 C50 118 68 86 100 86 C132 86 150 118 144 156 C130 164 70 164 56 156 Z"/>
+      <circle class="s w" cx="74" cy="92" r="10"/><circle class="s w" cx="126" cy="92" r="10"/>
+      <path class="s" d="M88 146 C88 154 96 154 96 146 M104 146 C104 154 112 154 112 146"/>
+      <path class="s" d="M84 127 L64 124 M116 127 L136 124"/>
+      <ellipse class="f" cx="88" cy="114" rx="4" ry="5.5"/><ellipse class="f" cx="112" cy="114" rx="4" ry="5.5"/><ellipse class="f" cx="100" cy="124" rx="4" ry="3"/>
+      <circle class="o" cx="76" cy="134" r="7"/><circle class="o" cx="124" cy="134" r="7"/>${heart(156, 70)}`,
+    parrot: `<path class="s w" d="M100 58 C122 58 134 78 130 104 C126 128 114 148 106 170 L96 170 C90 148 76 128 74 104 C72 84 82 58 100 58 Z"/>
+      <path class="s o" d="M77 80 C63 82 63 100 77 100 Z"/>
+      <path class="s" d="M112 94 C130 106 128 132 112 146"/><path class="s" d="M98 170 L92 190 M106 170 L110 190"/>
+      <circle class="f" cx="93" cy="78" r="5"/>${heart(152, 62)}`,
+    fish: `<path class="s w" d="M44 104 C66 74 118 72 140 104 C118 136 66 134 44 104 Z"/><path class="s w" d="M140 104 L164 84 L162 124 Z"/>
+      <path class="s" d="M84 88 C90 98 90 110 84 120"/><path class="s" d="M96 79 C104 67 118 69 122 81"/>
+      <circle class="s" cx="40" cy="70" r="5"/><circle class="s" cx="30" cy="52" r="7"/><circle class="s" cx="44" cy="36" r="4"/>
+      <circle class="f" cx="66" cy="100" r="5"/>`,
+    pig: `<path class="s w" d="M44 112 C44 82 72 66 104 66 C136 66 158 84 158 110 C158 136 136 150 104 150 C72 150 44 138 44 112 Z"/>
+      <path class="s w" d="M82 75 L88 52 L104 68"/><ellipse class="s w" cx="160" cy="110" rx="10" ry="14"/>
+      <circle class="f" cx="158" cy="105" r="2.6"/><circle class="f" cx="158" cy="115" r="2.6"/><circle class="f" cx="132" cy="94" r="5"/>
+      <path class="s" d="M74 146 L74 164 M94 150 L94 166 M120 150 L120 166 M140 144 L140 160"/>
+      <path class="s" d="M44 106 C32 102 34 88 44 92"/><path class="s" d="M92 73 L116 73"/>
+      <g class="coin"><circle class="s o" cx="104" cy="36" r="15"/><text x="104" y="43" text-anchor="middle" style="font:900 19px Nunito,sans-serif;fill:#161618">₽</text></g>`
+  };
+  const doodle = (k, extra = '') => `<svg class="doo" viewBox="0 0 200 200" ${extra}>${DOO[k]}</svg>`;
+  const prep = root => root.querySelectorAll('.doo .s').forEach(p => p.setAttribute('pathLength', '1'));
+
+  /* badges: white ring with «ЖОРИК РЕКОМЕНДУЕТ», orange middle, the pet drawn inside */
+  $$('[data-doodle]').forEach((el, i) => {
+    const id = 'rg' + i;
+    el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="${id}" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
+      <circle cx="100" cy="100" r="97" fill="#fff" stroke="#161618" stroke-width="4"/>
+      <g class="rot"><text class="ringt"><textPath href="#${id}">ЖОРИК РЕКОМЕНДУЕТ • ЖОРИК РЕКОМЕНДУЕТ •</textPath></text></g>
+      <circle cx="100" cy="100" r="64" fill="#FFA21A" stroke="#161618" stroke-width="4"/>
+      <g transform="translate(36 36) scale(.64)">${doodle(el.dataset.doodle, 'width="200" height="200"')}</g></svg>`;
+    prep(el);
+  });
+  $$('[data-doodle-inline]').forEach(g => { g.innerHTML = `<g transform="translate(66 62) scale(.84)">${doodle(g.dataset.doodleInline, 'width="200" height="200"')}</g>`; prep(g); });
+
+  /* ---------- who: brands seen in their own posts ---------- */
+  const PETS = {
+    cat: ['Кошкам', ['Monge', 'Felix', 'Club 4 Paws', 'Wanpy', 'Carnilove', 'Optimeal', 'PreVital', 'Мяу!', 'GimCat', 'Dr.Vet Multivet']],
+    dog: ['Собакам', ['Pedigree', 'Brit Care', 'Royal Canin', 'Dog Fest', 'Dr.Vet Multivet', 'AnimAll — воск для лап']],
+    rodent: ['Грызунам', ['Природа «Колосок»', 'домики и клетки']],
+    bird: ['Птицам', ['Vitapol Karmeo', 'Vitapol Smakers', 'Природа «Колосок»']],
+    fish: ['Рыбкам', ['Природа «Акваплант»']]
+  };
+  const shelf = $('[data-shelf]'), stitle = $('[data-shelf-title]');
+  function pick(btn) {
+    $$('.badge').forEach(b => b.setAttribute('aria-selected', b === btn));
+    const [name, list] = PETS[btn.dataset.pet];
+    stitle.textContent = name + ' — из наших постов:';
+    shelf.innerHTML = list.map((t, i) => `<li style="--i:${i}">${t}</li>`).join('');
+    if (!reduce) { btn.classList.remove('hop'); void btn.offsetWidth; btn.classList.add('hop'); }
+  }
+  $$('.badge').forEach(b => b.addEventListener('click', () => pick(b)));
+  pick($('.badge'));
+
+  /* ---------- clients wall ---------- */
+  const POL = [['cat', '#FFE3B8', 'мяу', -4], ['dog', '#CFE6FF', 'гав!', 3], ['parrot', '#DDF2C8', 'чик-чирик', -2], ['hamster', '#FFD3C4', 'пи-пи', 4],
+    ['fish', '#CFE6FF', 'буль', 2], ['cat', '#FFA21A', 'кот-привереда', -3], ['dog', '#FFE3B8', 'тяф', 5], ['cat', '#DDF2C8', 'мур', -5]];
+  const wall = $('[data-wall]');
+  wall.innerHTML = POL.map(([k, bg, cap, r], i) => `<figure class="pol" style="--r:${r}deg;--i:${i % 4};--bg:${bg}"><div class="ph">${doodle(k, 'aria-hidden="true"')}</div><figcaption>${cap}</figcaption></figure>`).join('');
+  prep(wall);
+  $$('.pol').forEach(p => p.addEventListener('click', () => { if (reduce) return; p.classList.remove('swing'); void p.offsetWidth; p.classList.add('swing'); }));
+
+  /* ---------- shops + live open status (Tiraspol = Chișinău time) ---------- */
+  const SHOPS = [
+    ['Вара', 'ул. К. Либкнехта, 256', 'напротив «Шерифа»', 'Зоомагазин «Жорик» р-н Вара, Тирасполь'],
+    ['Орион', 'ул. К. Либкнехта, 160/1', 'ТР «Променад»', 'Зоомагазин «Жорик» р-н Орион, Тирасполь'],
+    ['Балка', 'ул. Юности, 55/1', 'р-н «30-й»', 'Зоомагазин «Жорик» р-н Балка, Тирасполь']];
+  $('[data-shops]').innerHTML = SHOPS.map(([n, a, near, q]) => `<article class="shop"><h3>${n}</h3><p class="addr">${a}</p><p class="near">${near}</p>
+    <p class="st" data-st></p><p class="acts"><a class="go" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Маршрут</a><a href="tel:+37377988633">Позвонить</a></p></article>`).join('');
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Chisinau', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  function status() {
+    const p = fmt.formatToParts(new Date()), g = t => p.find(x => x.type === t).value;
+    const sun = g('weekday') === 'Sun', t = +g('hour') * 60 + +g('minute'), close = sun ? 18 : 19;
+    const open = t >= 540 && t < close * 60;
+    const txt = open ? `Открыто до ${close}:00` : t < 540 ? 'Откроемся в 9:00' : 'Откроемся завтра в 9:00';
+    $$('[data-status],[data-st]').forEach(el => { el.textContent = txt; el.classList.toggle('open', open); });
+  }
+  status(); setInterval(status, 60000);
+
+  /* ---------- draw-in on scroll ---------- */
+  const dio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); dio.unobserve(e.target); } }), { threshold: .3 });
+  $$('.badges, .stamp, .pol').forEach(el => reduce ? el.classList.add('drawn') : dio.observe(el));
+
+  /* header + phone bar */
+  const top = $('.top'), bar = $('.bar'), night = $('#night');
+  const onScroll = () => { const h = night.offsetHeight; top.classList.toggle('solid', scrollY > h * .55); bar.classList.toggle('show', scrollY > h * .35); };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* text on a circle: spread the letters so the ring closes exactly */
+  function fitRings() {
+    $$('textPath').forEach(tp => {
+      const path = d.getElementById(tp.getAttribute('href').slice(1)), t = tp.parentNode;
+      t.style.letterSpacing = '0px';
+      const L = path.getTotalLength(), len = t.getComputedTextLength(), n = tp.textContent.length;
+      t.style.letterSpacing = ((L - len) / n).toFixed(2) + 'px';
+    });
+  }
+  (d.fonts ? d.fonts.ready : Promise.resolve()).then(fitRings);
+
+  /* ---------- the sign switches on ---------- */
+  const turnOn = () => { if (reduce) { night.classList.add('on'); return; } night.classList.add('flick'); setTimeout(() => { night.classList.add('on'); night.classList.remove('flick'); }, 1100); };
+  (d.fonts ? Promise.race([d.fonts.load('900 40px Nunito'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(() => setTimeout(turnOn, reduce ? 0 : 450));
+
+  /* eyes follow the finger / mouse; idle = look around; blink now and then */
+  const eyes = $$('[data-eye]');
+  let lookX = 0, lookY = 0, tx = 0, ty = 0, lastMove = 0;
+  function lookAt(cx, cy) {
+    const r = $('.sign svg').getBoundingClientRect(), ex = r.left + r.width / 2, ey = r.top + r.height * .22;
+    const dx = cx - ex, dy = cy - ey, m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / 260);
+    tx = dx / m * k; ty = dy / m * k; lastMove = performance.now();
+  }
+  if (!reduce) {
+    addEventListener('pointermove', e => lookAt(e.clientX, e.clientY), { passive: true });
+    addEventListener('touchstart', e => { const t = e.touches[0]; if (t) lookAt(t.clientX, t.clientY); }, { passive: true });
+    addEventListener('touchmove', e => { const t = e.touches[0]; if (t) lookAt(t.clientX, t.clientY); }, { passive: true });
+    let nextIdle = 0, nextBlink = performance.now() + 2500, heroOn = true;
+    new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(night);
+    (function tick(now) {
+      if (heroOn) {
+        if (now - lastMove > 2500 && now > nextIdle) { const a = Math.random() * Math.PI * 2, k = .3 + Math.random() * .7; tx = Math.cos(a) * k; ty = Math.sin(a) * k * .7; nextIdle = now + 1400 + Math.random() * 1800; }
+        lookX += (tx - lookX) * .12; lookY += (ty - lookY) * .12;
+        eyes.forEach(g => { g.querySelector('ellipse').setAttribute('transform', `translate(${(lookX * 5).toFixed(2)} ${(lookY * 5).toFixed(2)})`);
+          const gl = g.querySelector('.glint'); gl.setAttribute('transform', `translate(${(lookX * 12).toFixed(2)} ${(lookY * 14).toFixed(2)})`); });
+        if (now > nextBlink) { eyes.forEach(g => g.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.12)' }, { transform: 'scaleY(1)' }], { duration: 180 })); nextBlink = now + 2600 + Math.random() * 3200; }
+      }
+      requestAnimationFrame(tick);
+    })(performance.now());
+  }
+  /* tap the sign: «Гав!» */
+  const woof = $('.woof');
+  $('.sign').addEventListener('click', () => {
+    woof.classList.remove('on'); void woof.offsetWidth; woof.classList.add('on');
+    if (!reduce) $('.sign').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05) rotate(-2deg)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  });
+
+  /* ---------- snow ---------- */
+  const cv = $('#snow'), ctx = cv.getContext('2d');
+  let W, H, dpr, flakes = [], px = -1e4, py = -1e4, snowOn = true;
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = night.clientWidth; H = night.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = reduce ? 40 : Math.min(150, Math.round(W * H / 7000));
+    flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, vy: .3 + Math.random() * .8, ph: Math.random() * 6.3, vx: 0 }));
+  }
+  function drawSnow(t) {
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath();
+    for (const f of flakes) {
+      if (!reduce) {
+        const dx = f.x - px, dy = f.y - py, dd = dx * dx + dy * dy;
+        if (dd < 6400) { const k = (1 - Math.sqrt(dd) / 80) * .9; f.vx += dx / 80 * k; f.y += dy / 80 * k; }
+        f.vx *= .94; f.x += Math.sin(t * .001 + f.ph) * .35 + f.vx; f.y += f.vy * (f.r * .45 + .5);
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } if (f.x > W + 4) f.x = -4; if (f.x < -4) f.x = W + 4;
+      }
+      ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+    }
+    ctx.fill();
+  }
+  size();
+  if (reduce) drawSnow(0);
+  else {
+    new IntersectionObserver(([e]) => { snowOn = e.isIntersecting; }).observe(night);
+    night.addEventListener('pointermove', e => { const r = night.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; }, { passive: true });
+    night.addEventListener('pointerleave', () => { px = py = -1e4; });
+    night.addEventListener('touchmove', e => { const t = e.touches[0], r = night.getBoundingClientRect(); if (t) { px = t.clientX - r.left; py = t.clientY - r.top; } }, { passive: true });
+    night.addEventListener('touchend', () => { px = py = -1e4; }, { passive: true });
+    (function loop(t) { if (snowOn) drawSnow(t); requestAnimationFrame(loop); })(0);
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (reduce) drawSnow(0); }, 150); });
+})();

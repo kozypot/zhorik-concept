@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17181B">
+<meta name="color-scheme" content="only light">
+<meta name="format-detection" content="telephone=no">
+<title>Жорик — ваш зоомагазин в Тирасполе</title>
+<meta name="description" content="Корма, лакомства, витамины, игрушки и ошейники. Три магазина в Тирасполе, каждый день с 9:00.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Жорик — ваш зоомагазин в Тирасполе">
+<meta property="og:description" content="Три магазина в Тирасполе, каждый день с 9:00.">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=1">
+<script>(function(h){h.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('motion');})(document.documentElement);</script>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="#night" aria-label="Жорик, наверх">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#FFA21A"/><g fill="#fff"><circle cx="15" cy="34" r="7"/><circle cx="15" cy="44" r="7"/><circle cx="49" cy="34" r="7"/><circle cx="49" cy="44" r="7"/><rect x="15" y="32" width="34" height="14" rx="5"/></g><g fill="#161616"><ellipse cx="26" cy="21" rx="2.6" ry="3.6"/><ellipse cx="38" cy="21" rx="2.6" ry="3.6"/><ellipse cx="32" cy="28" rx="5" ry="3.4"/></g></svg>
+    <span>Жорик</span>
+  </a>
+  <nav aria-label="Разделы">
+    <a href="#who">Кому</a>
+    <a href="#shops">Адреса</a>
+    <a class="call" href="tel:+37377988633">Позвонить</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- 1. Night storefront: snow, the sign switches on, Zhorik looks at your finger -->
+<section id="night" aria-label="Зоомагазин Жорик">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="facade">
+    <div class="signrow">
+      <span class="lit w1" aria-hidden="true">ваш</span>
+      <button class="sign" type="button" aria-label="Жорик. Нажми на нос">
+        <svg viewBox="0 0 420 300" aria-hidden="true">
+          <g class="face">
+            <g class="eye" data-eye><ellipse cx="172" cy="66" rx="24" ry="27"/><circle class="glint" cx="172" cy="60" r="6"/></g>
+            <g class="eye" data-eye><ellipse cx="248" cy="66" rx="24" ry="27"/><circle class="glint" cx="248" cy="60" r="6"/></g>
+          </g>
+          <g class="bone">
+            <circle cx="92" cy="152" r="54"/><circle cx="92" cy="232" r="54"/>
+            <circle cx="328" cy="152" r="54"/><circle cx="328" cy="232" r="54"/>
+            <rect x="92" y="140" width="236" height="104" rx="20"/>
+          </g>
+          <ellipse class="nose" cx="210" cy="124" rx="34" ry="24"/>
+          <text x="210" y="222" text-anchor="middle">ЖОРИК</text>
+        </svg>
+        <span class="woof" aria-hidden="true">Гав!</span>
+      </button>
+      <span class="lit w2" aria-hidden="true">зоомагазин</span>
+    </div>
+    <div class="windows" aria-hidden="true">
+      <div class="pane"><i class="led"></i><i class="led b"></i></div>
+      <div class="pane door"><i class="wreath"></i></div>
+      <div class="pane"><i class="led"></i><i class="led b"></i></div>
+      <div class="garland"></div>
+    </div>
+  </div>
+  <div class="street" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <h1>Ваш зоомагазин <span>в&nbsp;Тирасполе</span></h1>
+    <p class="status" data-status>Каждый день с 9:00</p>
+    <p class="cta"><a class="btn" href="tel:+37377988633">Позвонить</a><a class="btn ghost" href="#shops">3 магазина</a></p>
+  </div>
+</section>
+
+<!-- 2. Who it's for: their highlight badges, drawn by hand -->
+<section id="who">
+  <div class="wrap">
+    <h2>Кому что</h2>
+    <p class="sub">Корм, лакомства, витамины, игрушки, ошейники.</p>
+  </div>
+  <div class="wrap badges" role="tablist" aria-label="Кому">
+    <button class="badge" role="tab" data-pet="cat" aria-selected="true"><span class="bsvg" data-doodle="cat"></span><b>кошкам</b></button>
+    <button class="badge" role="tab" data-pet="dog" aria-selected="false"><span class="bsvg" data-doodle="dog"></span><b>собакам</b></button>
+    <button class="badge" role="tab" data-pet="rodent" aria-selected="false"><span class="bsvg" data-doodle="hamster"></span><b>грызунам</b></button>
+    <button class="badge" role="tab" data-pet="bird" aria-selected="false"><span class="bsvg" data-doodle="parrot"></span><b>птицам</b></button>
+    <button class="badge" role="tab" data-pet="fish" aria-selected="false"><span class="bsvg" data-doodle="fish"></span><b>рыбкам</b></button>
+  </div>
+  <div class="wrap shelf" role="tabpanel" aria-live="polite">
+    <p class="hand" data-shelf-title>Кошкам — из наших постов:</p>
+    <ul class="chips" data-shelf></ul>
+    <p class="note">Остальное — спросите в магазине или по телефону.</p>
+  </div>
+</section>
+
+<!-- 3. Good price: their piggy-bank stamp -->
+<section id="price">
+  <div class="wrap price-in">
+    <div class="stamp" aria-hidden="true">
+      <svg viewBox="0 0 300 300">
+        <defs><path id="ringp" d="M150,150 m-118,0 a118,118 0 1,1 236,0 a118,118 0 1,1 -236,0"/></defs>
+        <circle class="outer" cx="150" cy="150" r="146" fill="#fff"/>
+        <circle cx="150" cy="150" r="96" fill="#FFA21A"/>
+        <g class="ring"><text><textPath href="#ringp" startOffset="0">ВЫГОДНАЯ ЦЕНА В ЖОРИКЕ • ВЫГОДНАЯ ЦЕНА В ЖОРИКЕ •</textPath></text></g>
+        <g class="pig" data-doodle-inline="pig"></g>
+      </svg>
+    </div>
+    <div class="price-copy">
+      <h2>Выгодная цена</h2>
+      <p class="sub">Каждый месяц — акция месяца. Следите в Instagram.</p>
+      <p class="cta"><a class="btn dark" href="https://www.instagram.com/zoomagazin_zhorik/" target="_blank" rel="noopener">Акции в Instagram</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Our clients: the polaroid wall from their shop -->
+<section id="clients">
+  <div class="wrap">
+    <h2>Наши клиенты</h2>
+    <p class="sub">Как на стене у нас в магазине.</p>
+  </div>
+  <div class="wall" data-wall></div>
+</section>
+
+<!-- 5. Shops -->
+<section id="shops">
+  <div class="wrap">
+    <h2>Три магазина</h2>
+    <p class="sub">Пн–Сб 9:00–19:00 · Вс 9:00–18:00</p>
+  </div>
+  <div class="wrap cards" data-shops></div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="tel:+37377988633">0779 88 633</a> · <a href="https://www.instagram.com/zoomagazin_zhorik/" target="_blank" rel="noopener">@zoomagazin_zhorik</a></p>
+    <p class="fine">Концепт сайта. Не официальный сайт зоомагазина «Жорик». Сделано kozypot.</p>
+  </div>
+</footer>
+
+<nav class="bar" aria-label="Быстрые действия">
+  <a href="#who">Кому</a>
+  <a class="main" href="tel:+37377988633">Позвонить</a>
+  <a href="#shops">Адреса</a>
+</nav>
+
+<script src="main.js?v=1" defer></script>
+</body>
+</html>
